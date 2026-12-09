@@ -1,9 +1,9 @@
 //! The reported raster must follow the board's region.
 
+use emu198x_runtime_sinclair_zx81::{Model, Zx81Runtime};
 use emu198x_shell::display::Display;
 use emu198x_shell::display::{NTSC_ACTIVE_LINES, PAL_ACTIVE_LINES};
 use emu198x_shell::{MachineCore, Region};
-use runtime_sinclair_zx81::{Model, Zx81Runtime};
 
 fn television(model: Model) -> (Region, f64) {
     let runtime = Zx81Runtime::blank(model);

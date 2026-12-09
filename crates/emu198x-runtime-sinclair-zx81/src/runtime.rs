@@ -1,7 +1,7 @@
 //! Runtime wrapper for the Sinclair ZX81.
 
 use crate::machine::Zx81Machine as Zx81;
-use common_sinclair_zx81::{BOARD_ROM_SIZE, HiResBoard};
+use emu198x_common_sinclair_zx81::{BOARD_ROM_SIZE, HiResBoard};
 use emu198x_shell::{
     AudioPacket, CapabilitySet, ControlCommand, FirmwareSet, FramePacket, HostIo, MachineCore,
     MachineError, MachineProfile, MachineTime, MediaKind, MediaSet, MediaTransportAction,
@@ -459,7 +459,10 @@ impl MachineCore for Zx81Runtime {
                 })?;
             // A one-character name. `LOAD ""` takes whatever it finds, but the
             // stream still needs a name for the ROM to read past.
-            self.tape = Some(common_sinclair_zx81::tape::pulses(&parsed, &[TAPE_NAME]));
+            self.tape = Some(emu198x_common_sinclair_zx81::tape::pulses(
+                &parsed,
+                &[TAPE_NAME],
+            ));
         }
         Ok(())
     }
@@ -661,7 +664,7 @@ mod tests {
 mod hires_tests {
     use super::Zx81Runtime;
     use crate::profiles::Model;
-    use common_sinclair_zx81::{BOARD_ROM_SIZE, HiResBoard};
+    use emu198x_common_sinclair_zx81::{BOARD_ROM_SIZE, HiResBoard};
     use emu198x_shell::{MachineCore, MachineError};
 
     fn fresh() -> Zx81Runtime {

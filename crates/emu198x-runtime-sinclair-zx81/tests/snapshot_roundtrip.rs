@@ -6,10 +6,10 @@
 //! the shared `MachineCore` surface, so it needs no firmware and runs on every
 //! push.
 
+use emu198x_runtime_sinclair_zx81::{Model, Zx81Runtime};
 use emu198x_shell::{
     HostIo, MachineCore, MachineTime, NullAudioSink, NullFrameSink, NullTraceSink,
 };
-use runtime_sinclair_zx81::{Model, Zx81Runtime};
 
 const MODEL: Model = Model::Zx81;
 const WARMUP: u64 = 50_000;

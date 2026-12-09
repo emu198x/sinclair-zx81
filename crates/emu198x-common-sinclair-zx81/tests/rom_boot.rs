@@ -4,7 +4,7 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 
-use common_sinclair_zx81::{TelevisionStandard, Zx81Key, Zx81State};
+use emu198x_common_sinclair_zx81::{TelevisionStandard, Zx81Key, Zx81State};
 
 fn rom_path() -> Option<PathBuf> {
     if let Ok(p) = env::var("EMU198X_ZX81_ROM") {

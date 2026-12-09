@@ -30,7 +30,7 @@ struct Zx81RuntimeSnapshotV4 {
     version: u16,
     time: u64,
     model_id: String,
-    machine: Option<common_sinclair_zx81::Zx81State>,
+    machine: Option<emu198x_common_sinclair_zx81::Zx81State>,
 }
 
 pub(crate) fn encode(runtime: &Zx81Runtime) -> Result<Vec<u8>, MachineError> {

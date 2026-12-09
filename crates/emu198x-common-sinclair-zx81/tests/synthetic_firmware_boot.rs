@@ -59,7 +59,7 @@
 
 use std::path::PathBuf;
 
-use common_sinclair_zx81::{Zx81Key, Zx81State};
+use emu198x_common_sinclair_zx81::{Zx81Key, Zx81State};
 
 /// Ink.
 const INK: u32 = 0xFF00_0000;

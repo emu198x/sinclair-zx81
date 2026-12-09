@@ -23,8 +23,8 @@
 //! edges — four and nine pulses, the ZX81's 0 and 1 — matching burst for burst
 //! through the system-variable header.
 
-use common_sinclair_zx81::tape::LEAD_IN_T;
-use common_sinclair_zx81::{Zx81Key, Zx81State};
+use emu198x_common_sinclair_zx81::tape::LEAD_IN_T;
+use emu198x_common_sinclair_zx81::{Zx81Key, Zx81State};
 use std::{env, fs};
 
 fn tap(machine: &mut Zx81State, key: Zx81Key) {

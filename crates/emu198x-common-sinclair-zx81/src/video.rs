@@ -20,7 +20,7 @@
 //!
 //! # Why this is not shared with the ZX80
 //!
-//! `machine-sinclair-zx80`'s `video.rs` has the same shape, and the two were
+//! `emu198x-machine-sinclair-zx80`'s `video.rs` has the same shape, and the two were
 //! deliberately left as two. The machines differ in what drives them —
 //! [`nmi`](Zx81Video::nmi_line) and FAST/SLOW here against a ROM that counts
 //! its own lines there — and in how the pattern address is composed: this

@@ -1,12 +1,14 @@
 [package]
-name = "machine-timex-ts1000"
+name = "emu198x-machine-timex-ts1000"
 description = "Fixed timex-ts1000 physical board"
-version.workspace = true
-publish = false
+# Published, and versioned on its own, since 2026-12-09, when its family
+# moved to its own repository
+# (decisions/workspace-shape.md, § Amendment 2026-11-02).
+version = "0.53.3"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 [dependencies]
-common-sinclair-zx81 = {path="../common-sinclair-zx81",version="0.53.0"}
+emu198x-common-sinclair-zx81 = {path="../emu198x-common-sinclair-zx81",version="0.53.0"}
 [lints]
 workspace = true

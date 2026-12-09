@@ -1,4 +1,4 @@
-use common_sinclair_zx81::{Zx81Key, Zx81State};
+use emu198x_common_sinclair_zx81::{Zx81Key, Zx81State};
 use format198x_sinclair_zx81_p::Zx81Image;
 use std::{env, fs};
 
@@ -107,7 +107,7 @@ fn a_real_image_loads_from_the_cassette_line() {
     let raw = fs::read(&image_path).expect("read .p");
 
     let image = Zx81Image::parse(&raw).expect("a valid .p");
-    let pulses = common_sinclair_zx81::tape::pulses(&image, &[0x26]);
+    let pulses = emu198x_common_sinclair_zx81::tape::pulses(&image, &[0x26]);
 
     let mut machine = Zx81State::new(rom, 16384).expect("machine");
     for _ in 0..400 {

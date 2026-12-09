@@ -2,7 +2,7 @@
 
 use std::{env, fs};
 
-use runtime_sinclair_zx81::{Model, Zx81Runtime};
+use emu198x_runtime_sinclair_zx81::{Model, Zx81Runtime};
 
 /// `RAMTOP` is the ROM's own answer to "how much memory is there".
 ///

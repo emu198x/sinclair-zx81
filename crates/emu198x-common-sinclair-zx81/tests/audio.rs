@@ -6,7 +6,7 @@
 //! that pin — line sync while a picture is being generated, and the `SAVE`
 //! waveform when the ROM is driving the software sync instead.
 
-use common_sinclair_zx81::{Zx81Key, Zx81State};
+use emu198x_common_sinclair_zx81::{Zx81Key, Zx81State};
 use std::{env, fs};
 
 /// Transitions in a run of samples: what makes a tone a tone.

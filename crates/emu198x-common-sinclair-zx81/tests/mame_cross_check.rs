@@ -31,7 +31,7 @@
 //!
 //! ```text
 //! tools/zx8x-mame-capture/capture.sh /tmp/zx8x
-//! EMU198X_ZX81_MAME_PNG=/tmp/zx8x/zx81-boot-mame.png cargo test -p machine-sinclair-zx81 --test mame_cross_check
+//! EMU198X_ZX81_MAME_PNG=/tmp/zx8x/zx81-boot-mame.png cargo test -p emu198x-machine-sinclair-zx81 --test mame_cross_check
 //! ```
 //!
 //! Skips when no capture is supplied, so an ordinary run is unaffected.
@@ -79,7 +79,7 @@ fn the_text_area_matches_mame() {
          MAME's raster has moved and the offsets here need re-deriving"
     );
 
-    let our_y = common_sinclair_zx81::TelevisionStandard::FiftyHz.text_top();
+    let our_y = emu198x_common_sinclair_zx81::TelevisionStandard::FiftyHz.text_top();
     let dark = |buf: &[u8], w: u32, bpp: usize, x: u32, y: u32| {
         buf[(y as usize * w as usize + x as usize) * bpp] < 128
     };

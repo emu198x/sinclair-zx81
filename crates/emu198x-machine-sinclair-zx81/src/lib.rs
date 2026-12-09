@@ -1,9 +1,9 @@
 //! One fixed sinclair-zx81 board; RAM packs remain configurations of this board.
-pub use common_sinclair_zx81::{
+pub use emu198x_common_sinclair_zx81::{
     BOARD_ROM_SIZE, FB_WIDTH, HiResBoard, IoEvent, KeyboardState, TelevisionStandard, Zx81Key,
     Zx81Video, hires, input, tape, video,
 };
-use common_sinclair_zx81::{Zx81Board, Zx81Core};
+use emu198x_common_sinclair_zx81::{Zx81Board, Zx81Core};
 /// Fixed physical wiring.
 pub struct Board;
 impl Zx81Board for Board {
@@ -16,7 +16,7 @@ pub type Zx81 = Zx81Core<Board>;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use common_sinclair_zx81::Zx81State;
+    use emu198x_common_sinclair_zx81::Zx81State;
     fn firmware() -> Vec<u8> {
         include_bytes!("../../../test-data/synthetic-firmware/sinclair-zx81.rom").to_vec()
     }

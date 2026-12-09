@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- First release under the `emu198x-runtime-sinclair-zx81` name. Until now the crate was
+  `runtime-sinclair-zx81`, versioned with the Emu198x suite and unpublished.
 - Advance live-machine snapshots to version 3 and rehydrate the Z80 walker sequence before resumed execution; version 2 cannot preserve accepted interrupt response identity
 
 ## [0.2.0](https://github.com/emu198x/emu198x/releases/tag/runtime-sinclair-zx81-v0.2.0) - 2026-06-04

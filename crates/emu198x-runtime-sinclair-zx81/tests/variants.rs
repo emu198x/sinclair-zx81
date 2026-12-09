@@ -1,7 +1,7 @@
 //! Family construction and session switching preserve each board's configuration.
 
+use emu198x_runtime_sinclair_zx81::{Model, ROM_FIRMWARE_ID, Zx81Runtime};
 use emu198x_shell::{FamilyRuntime, FirmwareImage, FirmwareSet, HeadlessSession, MachineCore};
-use runtime_sinclair_zx81::{Model, ROM_FIRMWARE_ID, Zx81Runtime};
 
 #[test]
 fn switching_from_a_ram_pack_to_ts1000_changes_ram_and_session_pacing() {

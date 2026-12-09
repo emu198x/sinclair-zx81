@@ -26,7 +26,7 @@
 //! ```text
 //! tools/zx8x-zesarux-capture/build.sh /tmp/zesarux
 //! tools/zx8x-zesarux-capture/capture.sh /tmp/zesarux/zesarux /tmp/zx81.bmp
-//! EMU198X_ZX81_ZESARUX_BMP=/tmp/zx81.bmp cargo test -p machine-sinclair-zx81 --test zesarux_cross_check
+//! EMU198X_ZX81_ZESARUX_BMP=/tmp/zx81.bmp cargo test -p emu198x-machine-sinclair-zx81 --test zesarux_cross_check
 //! ```
 //!
 //! # Per scan line
@@ -191,7 +191,7 @@ fn the_text_area_matches_zesarux() {
     );
 
     let ours = golden("zx81-boot.png");
-    let our_y = common_sinclair_zx81::TelevisionStandard::FiftyHz.text_top();
+    let our_y = emu198x_common_sinclair_zx81::TelevisionStandard::FiftyHz.text_top();
     let shifted = |x: u32, y: u32| ours(x, our_y + y);
     let diffs = scanline_diff(&shifted, &theirs, (ZESARUX_X, ZESARUX_Y), 0..TEXT_H);
 
@@ -253,7 +253,7 @@ const PATTERN_STEP: u8 = 0x4D;
 #[test]
 #[ignore = "FIXTURE: needs a ZX81 ROM and a capture from tools/zx8x-zesarux-capture/wrx-fixture.sh"]
 fn the_wrx_fixture_matches_zesarux() {
-    use common_sinclair_zx81::Zx81State;
+    use emu198x_common_sinclair_zx81::Zx81State;
 
     let Ok(rom_path) = env::var("EMU198X_ZX81_ROM")
         .or_else(|_| env::var("HOME").map(|h| format!("{h}/.emu198x/roms/sinclair-zx81/zx81.rom")))

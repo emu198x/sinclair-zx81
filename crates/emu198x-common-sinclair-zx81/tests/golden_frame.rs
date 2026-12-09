@@ -40,7 +40,7 @@
 
 use std::{env, fs, io::BufReader, path::PathBuf};
 
-use common_sinclair_zx81::Zx81State;
+use emu198x_common_sinclair_zx81::Zx81State;
 
 /// Frames to settle before capture. The ROM has established its display and
 /// the `K` cursor well before this.
