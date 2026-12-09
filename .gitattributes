@@ -1,0 +1,4 @@
+# Carried from emu198x/emu198x's .gitattributes with these paths.
+/test-data/zx81/board-split-v5/*.state binary
+/test-data/zx81/board-split-v5/*.frames binary
+/test-data/zx81/board-split-v5/*.audio binary
