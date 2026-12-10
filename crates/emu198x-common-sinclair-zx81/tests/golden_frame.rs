@@ -27,9 +27,9 @@
 //!
 //! Two honest limits. MAME is an emulator, not a machine, so the claim is that
 //! two independent implementations agree rather than that either matches
-//! hardware. And the agreement is vertical: horizontally MAME places the ZX80
-//! and ZX81 pictures 26 pixels apart where we place both in the same column,
-//! which is #1123.
+//! hardware. And the horizontal agreement is on MAME's full 384-pixel line:
+//! the text starts at x=54 in both captures, where MAME puts the ZX80's text
+//! at x=80, 26 pixels to the right.
 //!
 //! # Updating
 //!

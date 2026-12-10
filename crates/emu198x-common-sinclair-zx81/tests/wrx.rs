@@ -20,13 +20,13 @@
 //! page, so it cannot produce either.
 //!
 //! Pixel-exact correctness needs a reference, and MAME cannot be it — its ZX81
-//! driver implements only the character path. That leaves EightyOne or ZEsarUX,
-//! which is #297's remaining half.
+//! driver implements only the character path. That leaves EightyOne or ZEsarUX:
+//! `zesarux_cross_check.rs` compares a generated WRX fixture against ZEsarUX.
 //!
 //! # Running it
 //!
 //! ```text
-//! EMU198X_ZX81_WRX_P="/path/to/a-wrx-program.p" cargo test -p emu198x-machine-sinclair-zx81 --test wrx -- --ignored
+//! EMU198X_ZX81_WRX_P="/path/to/a-wrx-program.p" cargo test -p emu198x-common-sinclair-zx81 --test wrx -- --ignored
 //! ```
 //!
 //! ZEsarUX's `src/autoselectoptions.c` is a ready-made list of WRX titles.

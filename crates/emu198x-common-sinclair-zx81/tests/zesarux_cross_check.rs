@@ -14,7 +14,7 @@
 //!
 //! Horizontally its text area starts at column 50 where the MAME-anchored
 //! full-line capture puts ours at 54. This remains contradictory reference-
-//! emulator evidence; MAME governs the capture geometry for #1123.
+//! emulator evidence; MAME governs the capture geometry.
 //!
 //! Both origins were found by exhaustive search rather than assumed, and the
 //! match at (50, 41) is exact — zero differing pixels of 49,152 — while every
@@ -23,10 +23,15 @@
 //!
 //! # Producing a capture
 //!
+//! The scripts live in emu198x/emu198x, at
+//! <https://github.com/emu198x/emu198x/blob/main/tools/zx8x-zesarux-capture/build.sh> and
+//! <https://github.com/emu198x/emu198x/blob/main/tools/zx8x-zesarux-capture/capture.sh>. Run them from a checkout there,
+//! then run this test from this repository:
+//!
 //! ```text
 //! tools/zx8x-zesarux-capture/build.sh /tmp/zesarux
 //! tools/zx8x-zesarux-capture/capture.sh /tmp/zesarux/zesarux /tmp/zx81.bmp
-//! EMU198X_ZX81_ZESARUX_BMP=/tmp/zx81.bmp cargo test -p emu198x-machine-sinclair-zx81 --test zesarux_cross_check
+//! EMU198X_ZX81_ZESARUX_BMP=/tmp/zx81.bmp cargo test -p emu198x-common-sinclair-zx81 --test zesarux_cross_check
 //! ```
 //!
 //! # Per scan line
@@ -51,7 +56,8 @@
 //! entire thing, and ZEsarUX is handed the same two through `write-memory` and
 //! `set-register` — no `.p`, no BASIC, no entry point. See the test for why a
 //! *generated* pattern is what makes the comparison mean anything, and
-//! `tools/zx8x-zesarux-capture/wrx-fixture.sh` for the capture.
+//! <https://github.com/emu198x/emu198x/blob/main/tools/zx8x-zesarux-capture/wrx-fixture.sh> (in emu198x/emu198x) for the
+//! capture.
 //!
 //! Skips when no capture is supplied.
 
@@ -209,8 +215,8 @@ fn the_text_area_matches_zesarux() {
 /// page holds no repeats -- which is what makes the picture detailed enough to
 /// tell the two address paths apart.
 ///
-/// Duplicated in `tools/zx8x-zesarux-capture/wrx-fixture.sh`, which must
-/// match. Three constants are few enough to read at a glance, which beats
+/// Duplicated in `tools/zx8x-zesarux-capture/wrx-fixture.sh` in
+/// emu198x/emu198x, which must match. Three constants are few enough to read at a glance, which beats
 /// generating one side from the other and hiding the fixture in a build step.
 const PATTERN_PAGE: u8 = 0x60;
 const PATTERN_SEED: u8 = 0x01;
