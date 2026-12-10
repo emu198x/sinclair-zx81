@@ -29,9 +29,13 @@
 //!
 //! # Producing the capture
 //!
+//! The capture script lives in emu198x/emu198x, at
+//! <https://github.com/emu198x/emu198x/blob/main/tools/zx8x-mame-capture/capture.sh>. Run it from a checkout there, then
+//! run this test from this repository:
+//!
 //! ```text
 //! tools/zx8x-mame-capture/capture.sh /tmp/zx8x
-//! EMU198X_ZX81_MAME_PNG=/tmp/zx8x/zx81-boot-mame.png cargo test -p emu198x-machine-sinclair-zx81 --test mame_cross_check
+//! EMU198X_ZX81_MAME_PNG=/tmp/zx8x/zx81-boot-mame.png cargo test -p emu198x-common-sinclair-zx81 --test mame_cross_check
 //! ```
 //!
 //! Skips when no capture is supplied, so an ordinary run is unaffected.
