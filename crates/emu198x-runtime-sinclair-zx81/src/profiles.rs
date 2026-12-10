@@ -19,7 +19,7 @@ pub enum Model {
     /// Timex/Sinclair TS1000 -- the US machine: 2 KB and 60 Hz.
     ///
     /// The shared ULA and monitor ROM are documented in
-    /// `reference/by-system/sinclair-zx81/zx81-hardware-reference.md`.
+    /// *The Ins and Outs of the TS1000 & ZX81: A Hardware Manual* (Don Thomasson, Melbourne House, 1983).
     ///
     /// The 60 Hz half is one strap: ULA pin 22 grounded, which the ROM reads
     /// on port bit 6 and turns into a shorter field via `MARGIN`. The ULA is

@@ -9,8 +9,8 @@
 //! through a display file with the ULA forcing `NOP`s; what changes is where
 //! each eight pixels come from.
 //!
-//! No source in the reference library describes these boards; the synthesis
-//! `syntheses/sinclair-zx81/zx81-hi-res-techniques.md` only names them. The
+//! No published source the project holds describes these boards; the
+//! project's own notes on ZX81 hi-res techniques (unpublished) only name them. The
 //! decode below follows EightyOne (`Source/zx81/zx81.cpp`, consulted for facts
 //! only), the one emulator that models all three. Where a detail is
 //! EightyOne's own reading rather than a stated fact, it says so.

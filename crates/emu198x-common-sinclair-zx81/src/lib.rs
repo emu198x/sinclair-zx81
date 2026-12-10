@@ -75,7 +75,7 @@ const fn ear_idle() -> bool {
 /// combinations moves `MARGIN` with **bit 6 alone**, and bits 5 and 7 have no
 /// effect on it. The ROM is Sinclair's own and decides what it reads, so it
 /// is taken as the authority here. See `zx81_margin_follows_bit_6` and
-/// `reference/by-system/sinclair-zx81/verification.md`.
+/// the project's own measurements (unpublished).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum TelevisionStandard {
     /// Strap high -- 50 Hz. The British board.

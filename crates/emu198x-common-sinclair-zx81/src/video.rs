@@ -10,7 +10,7 @@
 //! executed, which is why `$76` — `NEWLINE` in the display file and `HALT` as
 //! an opcode — ends a line.
 //!
-//! `reference/by-system/sinclair-zx81/zx81-hardware-reference.md` §4 states
+//! *The Ins and Outs of the TS1000 & ZX81: A Hardware Manual* (Don Thomasson, Melbourne House, 1983) states
 //! the sequence, the pattern address `I x 256 + CODE x 8 + COUNT`, and that
 //! `COUNT` is a three-bit counter inside the ULA advanced by each line sync.
 //! The bit-6 rule the sources do not state is in both reference emulators:
@@ -26,7 +26,7 @@
 //! its own lines there — and in how the pattern address is composed: this
 //! takes `I` whole through `$FE00`, the ZX80 takes `A9`-`A12` through `$1E00`
 //! because it has multiplexers and no `I` register in the path at all.
-//! `reference/by-system/sinclair-zx80/` says in terms not to port ZX81 ULA
+//! The project's reference notes on the ZX80 (unpublished; drawn from Tynemouth Software's "How the ZX80 Generates Video", 2023, and Grant Searle's ZX80 hardware page) say in terms not to port ZX81 ULA
 //! behaviour across, so a shared crate would be re-coupling exactly what that
 //! warning is about (#1033). Two machines is not enough to abstract over.
 
