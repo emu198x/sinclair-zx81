@@ -7,7 +7,7 @@
 //! the opcode and the line counter are both ignored — and EightyOne implements
 //! the same thing in `Source/zx81/zx81.cpp`.
 //!
-//! `syntheses/sinclair-zx81/zx81-hi-res-techniques.md` has the mechanism, the
+//! The project's notes on ZX81 hi-res techniques (unpublished) have the mechanism, the
 //! sources, and why this is a different technique from the pseudo hi-res that
 //! shares its name (#1125).
 //!
