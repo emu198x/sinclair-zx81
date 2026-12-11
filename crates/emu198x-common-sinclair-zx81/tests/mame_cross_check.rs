@@ -29,12 +29,12 @@
 //!
 //! # Producing the capture
 //!
-//! The capture script lives in emu198x/emu198x, at
-//! <https://github.com/emu198x/emu198x/blob/main/tools/zx8x-mame-capture/capture.sh>. Run it from a checkout there, then
-//! run this test from this repository:
+//! The capture script lives in this repository, at
+//! <https://github.com/emu198x/sinclair-zx81/blob/main/tools/mame-capture/capture.sh>. Run it from the root of this checkout, then
+//! run this test:
 //!
 //! ```text
-//! tools/zx8x-mame-capture/capture.sh /tmp/zx8x
+//! tools/mame-capture/capture.sh /tmp/zx8x
 //! EMU198X_ZX81_MAME_PNG=/tmp/zx8x/zx81-boot-mame.png cargo test -p emu198x-common-sinclair-zx81 --test mame_cross_check
 //! ```
 //!
@@ -64,7 +64,7 @@ fn read_png(path: &PathBuf) -> Option<(Vec<u8>, u32, u32, usize)> {
 fn the_text_area_matches_mame() {
     let Ok(mame_path) = env::var("EMU198X_ZX81_MAME_PNG") else {
         emu198x_test_skip::skip!(
-            "no MAME capture — run tools/zx8x-mame-capture/capture.sh and set EMU198X_ZX81_MAME_PNG"
+            "no MAME capture — run tools/mame-capture/capture.sh and set EMU198X_ZX81_MAME_PNG"
         );
     };
     let mame_path = PathBuf::from(mame_path);

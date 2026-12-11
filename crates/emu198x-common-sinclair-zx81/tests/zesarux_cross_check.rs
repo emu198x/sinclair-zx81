@@ -24,13 +24,13 @@
 //! # Producing a capture
 //!
 //! The scripts live in emu198x/emu198x, at
-//! <https://github.com/emu198x/emu198x/blob/main/tools/zx8x-zesarux-capture/build.sh> and
-//! <https://github.com/emu198x/emu198x/blob/main/tools/zx8x-zesarux-capture/capture.sh>. Run them from a checkout there,
-//! then run this test from this repository:
+//! <https://github.com/emu198x/sinclair-zx81/blob/main/tools/zesarux-capture/build.sh> and
+//! <https://github.com/emu198x/sinclair-zx81/blob/main/tools/zesarux-capture/capture.sh>, in this repository. Run them from the
+//! root of this checkout, then run this test:
 //!
 //! ```text
-//! tools/zx8x-zesarux-capture/build.sh /tmp/zesarux
-//! tools/zx8x-zesarux-capture/capture.sh /tmp/zesarux/zesarux /tmp/zx81.bmp
+//! tools/zesarux-capture/build.sh /tmp/zesarux
+//! tools/zesarux-capture/capture.sh /tmp/zesarux/zesarux /tmp/zx81.bmp
 //! EMU198X_ZX81_ZESARUX_BMP=/tmp/zx81.bmp cargo test -p emu198x-common-sinclair-zx81 --test zesarux_cross_check
 //! ```
 //!
@@ -56,7 +56,7 @@
 //! entire thing, and ZEsarUX is handed the same two through `write-memory` and
 //! `set-register` — no `.p`, no BASIC, no entry point. See the test for why a
 //! *generated* pattern is what makes the comparison mean anything, and
-//! <https://github.com/emu198x/emu198x/blob/main/tools/zx8x-zesarux-capture/wrx-fixture.sh> (in emu198x/emu198x) for the
+//! <https://github.com/emu198x/sinclair-zx81/blob/main/tools/zesarux-capture/wrx-fixture.sh> for the
 //! capture.
 //!
 //! Skips when no capture is supplied.
@@ -185,7 +185,7 @@ fn capture(var: &str) -> Option<Bmp> {
 fn the_text_area_matches_zesarux() {
     let Some(theirs) = capture("EMU198X_ZX81_ZESARUX_BMP") else {
         emu198x_test_skip::skip!(
-            "no ZEsarUX capture — see tools/zx8x-zesarux-capture/ and set EMU198X_ZX81_ZESARUX_BMP"
+            "no ZEsarUX capture — see tools/zesarux-capture/ and set EMU198X_ZX81_ZESARUX_BMP"
         );
     };
     assert!(
@@ -215,8 +215,7 @@ fn the_text_area_matches_zesarux() {
 /// page holds no repeats -- which is what makes the picture detailed enough to
 /// tell the two address paths apart.
 ///
-/// Duplicated in `tools/zx8x-zesarux-capture/wrx-fixture.sh` in
-/// emu198x/emu198x, which must match. Three constants are few enough to read at a glance, which beats
+/// Duplicated in `tools/zesarux-capture/wrx-fixture.sh`, which must match. Three constants are few enough to read at a glance, which beats
 /// generating one side from the other and hiding the fixture in a build step.
 const PATTERN_PAGE: u8 = 0x60;
 const PATTERN_SEED: u8 = 0x01;
@@ -257,7 +256,7 @@ const PATTERN_STEP: u8 = 0x4D;
 /// this fixture leaves `R` to the ROM's display routine while a title reloads
 /// it in a routine of its own, so the two are not measuring the same thing.
 #[test]
-#[ignore = "FIXTURE: needs a ZX81 ROM and a capture from tools/zx8x-zesarux-capture/wrx-fixture.sh"]
+#[ignore = "FIXTURE: needs a ZX81 ROM and a capture from tools/zesarux-capture/wrx-fixture.sh"]
 fn the_wrx_fixture_matches_zesarux() {
     use emu198x_common_sinclair_zx81::Zx81State;
 
@@ -271,7 +270,7 @@ fn the_wrx_fixture_matches_zesarux() {
     };
     let Some(theirs) = capture("EMU198X_ZX81_WRX_FIXTURE_BMP") else {
         emu198x_test_skip::skip!(
-            "no fixture capture — run tools/zx8x-zesarux-capture/wrx-fixture.sh and set \
+            "no fixture capture — run tools/zesarux-capture/wrx-fixture.sh and set \
              EMU198X_ZX81_WRX_FIXTURE_BMP"
         );
     };
