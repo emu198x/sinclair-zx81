@@ -4,7 +4,7 @@ description = "Shared original ZX81 wiring and state"
 # Published, and versioned on its own, since 2026-12-09, when its family
 # moved to its own repository
 # (decisions/workspace-shape.md, § Amendment 2026-11-02).
-version = "0.53.3"
+version = "0.54.0"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
