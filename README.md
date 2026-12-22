@@ -41,6 +41,9 @@ The two boards differ by one strap, which the crates model. The ULA is the
 same part. The ROM is the caller's, and I have not checked whether different
 ROM versions behave differently.
 
+The runtime recognises the ROMs in MAME's `zx81` and `ts1000` sets by checksum,
+so it finds them in the ROM directory as zips or loose files under any name.
+
 ## Using it
 
 ```rust
