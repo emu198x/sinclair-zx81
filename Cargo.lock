@@ -196,7 +196,7 @@ checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
 name = "emu198x-common-sinclair-zx81"
-version = "0.53.3"
+version = "0.54.0"
 dependencies = [
  "emu198x-sinclair-zx81-ula",
  "emu198x-test-skip",
@@ -210,21 +210,21 @@ dependencies = [
 
 [[package]]
 name = "emu198x-machine-sinclair-zx81"
-version = "0.53.3"
+version = "0.54.0"
 dependencies = [
  "emu198x-common-sinclair-zx81",
 ]
 
 [[package]]
 name = "emu198x-machine-timex-ts1000"
-version = "0.53.3"
+version = "0.54.0"
 dependencies = [
  "emu198x-common-sinclair-zx81",
 ]
 
 [[package]]
 name = "emu198x-runtime-sinclair-zx81"
-version = "0.53.3"
+version = "0.54.0"
 dependencies = [
  "emu198x-common-sinclair-zx81",
  "emu198x-machine-sinclair-zx81",
