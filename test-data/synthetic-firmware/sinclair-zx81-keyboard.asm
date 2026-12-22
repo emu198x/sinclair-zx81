@@ -56,7 +56,7 @@
 ; exactly where a field wants it.
 ;
 ; Assemble with:
-;     asm198x asm --dialect pasmo --cpu z80 sinclair-zx81-keyboard.asm -o out.bin
+;     asm198x asm --dialect pasmonext --cpu z80 sinclair-zx81-keyboard.asm -o out.bin
 
 DFILE        equ $4100          ; ROWS rows of COLS glyphs, each NEWLINE-ended
 TOPB         equ $5A00          ; TOP_LINES NEWLINEs, then a RET

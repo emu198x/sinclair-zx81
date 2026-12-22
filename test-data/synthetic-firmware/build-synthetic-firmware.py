@@ -102,7 +102,7 @@ def _sinclair_zx_rom(size: int, char_page: int, with_program: bool) -> bytes:
 # Assembled from `sinclair-zx81-display.asm` in this directory. To change the
 # display routine, edit the assembly and regenerate:
 #
-#     asm198x asm --dialect pasmo --cpu z80 sinclair-zx81-display.asm -o out.bin
+#     asm198x asm --dialect pasmonext --cpu z80 sinclair-zx81-display.asm -o out.bin
 #
 # then paste the bytes here. The rendering assertions in
 # `synthetic_firmware_boot.rs` are what catch a bad paste — a wrong byte here

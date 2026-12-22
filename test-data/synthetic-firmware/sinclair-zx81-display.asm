@@ -58,7 +58,7 @@
 ; 55 + 1 + 192 + 40 is 288 lines, which leaves the margin.
 ;
 ; Assemble with:
-;     asm198x asm --dialect pasmo --cpu z80 sinclair-zx81-display.asm -o out.bin
+;     asm198x asm --dialect pasmonext --cpu z80 sinclair-zx81-display.asm -o out.bin
 
 ; Laid out clear of the system variables at $4000-$407C. Nothing here writes
 ; D_FILE at $400C, and the test asserts that it is still zero: the renderer
