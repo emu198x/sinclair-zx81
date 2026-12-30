@@ -416,6 +416,41 @@ impl Zx81Video {
         }
     }
 
+    /// T-states that can pass before anything the processor could notice: the
+    /// NMI pulse, or the frame ending.
+    pub(crate) fn quiet_tstates(&self) -> u32 {
+        let frame = (TSTATES_PER_FRAME - self.frame_tstate)
+            .min((LINES_PER_FRAME - self.display_line) * TSTATES_PER_LINE - self.tstate)
+            - 1;
+        if self.nmi_enabled {
+            frame.min((HSYNC_START_T - 1).saturating_sub(self.tstate))
+        } else {
+            frame
+        }
+    }
+
+    /// `tstates` calls to [`tick`](Self::tick), no more than
+    /// [`quiet_tstates`](Self::quiet_tstates) of them.
+    pub(crate) fn run(&mut self, tstates: u32) {
+        debug_assert!(tstates <= self.quiet_tstates());
+        let end = self.tstate + tstates;
+        let lines = end / TSTATES_PER_LINE;
+        self.tstate = end % TSTATES_PER_LINE;
+        self.display_line += lines;
+        self.line_counter = ((u32::from(self.line_counter) + lines) & 0x07) as u8;
+        self.frame_tstate += tstates;
+    }
+
+    /// [`output_level`](Self::output_level) as it will be `tstates` from now.
+    pub(crate) const fn output_level_after(&self, tstates: u32) -> bool {
+        !(self.vsync || (self.tstate + tstates) % TSTATES_PER_LINE >= HSYNC_START_T)
+    }
+
+    /// Whether the last fetch gave the shift register something to load.
+    pub(crate) const fn awaits_refresh(&self) -> bool {
+        self.pending
+    }
+
     fn next_line(&mut self) {
         self.tstate = 0;
         self.display_line += 1;
