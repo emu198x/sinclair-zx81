@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.2](https://github.com/emu198x/sinclair-zx81/compare/emu198x-runtime-sinclair-zx81-v0.54.1...emu198x-runtime-sinclair-zx81-v0.54.2) - 2026-12-30
+
+### Performance
+
+- run the ZX81 with a fifth less processor time
+
 ## [0.54.1](https://github.com/emu198x/sinclair-zx81/compare/emu198x-runtime-sinclair-zx81-v0.54.0...emu198x-runtime-sinclair-zx81-v0.54.1) - 2026-12-30
 
 ### Performance
