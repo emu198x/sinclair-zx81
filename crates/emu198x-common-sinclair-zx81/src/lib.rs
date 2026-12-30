@@ -134,6 +134,9 @@ impl TelevisionStandard {
     }
 }
 
+/// From an opcode's fetch to the refresh that follows it, on the same M1.
+const HALF_CYCLES_TO_REFRESH: u32 = 3;
+
 /// Sinclair ZX81 machine.
 #[derive(Serialize, Deserialize)]
 pub struct Zx81State {
@@ -380,7 +383,13 @@ impl Zx81State {
         let start = self.master_clock;
         self.video.clear();
         loop {
-            self.tick_tstate();
+            // An opcode fetch in progress has its refresh still to come.
+            let quiet = self.video.quiet_tstates();
+            if quiet < 8 || self.cpu.m1 || self.nmi_line_prev || self.nmi_pending {
+                self.tick_tstate();
+            } else {
+                self.run_tstates(quiet);
+            }
             if self.video.take_frame_complete() {
                 break;
             }
@@ -399,8 +408,112 @@ impl Zx81State {
         self.advance_tstates(1);
     }
 
+    /// Advance up to `tstates` T-states, as that many calls to
+    /// [`tick_tstate`](Self::tick_tstate) would, stopping early after a port
+    /// write. The ULA must leave the processor alone throughout.
+    ///
+    /// The processor runs from one bus access to the next. The ULA and the
+    /// sound catch up before a character is drawn and before a port access,
+    /// which is all that can see or change what they do.
+    fn run_tstates(&mut self, tstates: u32) {
+        let end = 2 * tstates;
+        let mut caught_up = 0;
+        let mut half_cycles = 0;
+        debug_assert!(!self.cpu_held && !self.cpu.nmi);
+        while half_cycles < end {
+            let (ran, request) = self.cpu.run_to_bus(end - half_cycles);
+            half_cycles += ran;
+            match request {
+                Some(BusOp::MemRead) if self.cpu.m1 => {
+                    self.serve(request);
+                    let refresh = half_cycles + HALF_CYCLES_TO_REFRESH;
+                    if refresh > end {
+                        while half_cycles < end {
+                            half_cycles += 1;
+                            self.catch_up(half_cycles, &mut caught_up);
+                            self.tick_half_cycle();
+                        }
+                        break;
+                    }
+                    // Nothing can move `I` or `R` before the refresh, so its
+                    // address is already known.
+                    let addr = self.cpu.regs.ir();
+                    self.cpu.irq = addr & 0x0040 == 0;
+                    if self.video.awaits_refresh() {
+                        self.catch_up(refresh, &mut caught_up);
+                        self.refresh_video(addr);
+                    }
+                }
+                Some(BusOp::IntAck) => {
+                    // The acknowledge ends in a refresh of its own.
+                    self.serve(request);
+                    while half_cycles < end && !self.cpu.rfsh {
+                        half_cycles += 1;
+                        self.catch_up(half_cycles, &mut caught_up);
+                        self.tick_half_cycle();
+                    }
+                }
+                Some(BusOp::IoRead) => {
+                    self.catch_up(half_cycles, &mut caught_up);
+                    self.serve(request);
+                }
+                Some(BusOp::IoWrite) => {
+                    // This can start the NMI generator or end the frame.
+                    self.catch_up(half_cycles, &mut caught_up);
+                    self.serve(request);
+                    if half_cycles % 2 == 1 {
+                        half_cycles += 1;
+                        self.tick_half_cycle();
+                    }
+                    break;
+                }
+                _ => self.serve(request),
+            }
+        }
+        if caught_up != half_cycles / 2 {
+            self.catch_up(half_cycles, &mut caught_up);
+        }
+        self.prev_rfsh = self.cpu.rfsh;
+        self.cadence_hc += u64::from(half_cycles);
+    }
+
+    /// One processor half-cycle and what the board does after it.
+    fn tick_half_cycle(&mut self) {
+        self.tick_cpu_and_bus();
+        self.tick_chips_halfcycle();
+    }
+
+    /// Run the ULA and the sound up to the T-state that `half_cycle` is in.
+    fn catch_up(&mut self, half_cycle: u32, caught_up: &mut u32) {
+        let now = half_cycle.div_ceil(2);
+        let tstates = now - *caught_up;
+        *caught_up = now;
+        self.master_clock += u64::from(tstates);
+        let rate = u64::from(AUDIO_SAMPLE_RATE);
+        let mut passed = 0;
+        loop {
+            let to_sample = (CPU_CLOCK_HZ - self.audio_accum).div_ceil(rate) as u32;
+            if to_sample > tstates - passed {
+                self.audio_accum += rate * u64::from(tstates - passed);
+                break;
+            }
+            passed += to_sample;
+            self.audio_accum += rate * u64::from(to_sample);
+            self.audio_accum -= CPU_CLOCK_HZ;
+            let level = self.video.output_level_after(passed);
+            self.audio_buffer.push(if level { 0.5 } else { -0.5 });
+        }
+        self.video.run(tstates);
+    }
+
     fn handle_bus(&mut self) {
-        match self.cpu.bus_request() {
+        let request = self.cpu.bus_request();
+        self.serve(request);
+    }
+
+    /// Answer a request the CPU has just put on the bus.
+    fn serve(&mut self, request: Option<BusOp>) {
+        match request {
             Some(BusOp::MemRead) => {
                 let byte = self.mem_read(self.cpu.addr);
                 self.hires.note_read(self.cpu.addr);
@@ -452,6 +565,20 @@ impl Zx81State {
             }
             None => {}
         }
+    }
+
+    /// The refresh cycle that gives the ULA its character pattern.
+    fn refresh_video(&mut self, refresh_addr: u16) {
+        let rom = &self.rom;
+        let ram = &self.ram;
+        let mask = self.ram_mask;
+        let hires = &self.hires;
+        let i = self.cpu.regs.i;
+        self.video.refresh(refresh_addr, |addr| {
+            hires
+                .read(addr, i)
+                .unwrap_or_else(|| stock_read(rom, ram, mask, addr))
+        });
     }
 
     /// An opcode fetch the ULA and any hi-res board see. A board that
@@ -659,16 +786,7 @@ impl Z80Machine for Zx81State {
             self.cpu.irq = self.cpu.addr & 0x0040 == 0;
         }
         if rfsh && !self.prev_rfsh {
-            let rom = &self.rom;
-            let ram = &self.ram;
-            let mask = self.ram_mask;
-            let hires = &self.hires;
-            let i = self.cpu.regs.i;
-            self.video.refresh(self.cpu.addr, |addr| {
-                hires
-                    .read(addr, i)
-                    .unwrap_or_else(|| stock_read(rom, ram, mask, addr))
-            });
+            self.refresh_video(self.cpu.addr);
         }
         self.prev_rfsh = rfsh;
     }
@@ -738,6 +856,129 @@ mod tests {
         rom[0] = 0xF3;
         rom[1] = 0x76;
         rom
+    }
+
+    /// Code that sets `I` and `R`, scans the ports, changes RAM and runs
+    /// through a display file of characters and `HALT`s, as the ROM does.
+    fn random_program(random: &mut impl FnMut(u64) -> u64) -> Vec<u8> {
+        // DI : LD SP,$43C0 : IM 1 : JP $0100
+        let mut code = vec![0xF3, 0x31, 0xC0, 0x43, 0xED, 0x56, 0xC3, 0x00, 0x01];
+        code.resize(0x38, 0);
+        // INC (counter), then leave the display file for the code at (next).
+        code.extend([0xE1, 0x21, 0xF0, 0x43, 0x34, 0x2A, 0xF2, 0x43, 0xE9]);
+        code.resize(0x66, 0);
+        // PUSH HL : LD HL,$43F1 : INC (HL) : POP HL : RETN
+        code.extend([0xE5, 0x21, 0xF1, 0x43, 0x34, 0xE1, 0xED, 0x45]);
+        code.resize(0x100, 0);
+        while code.len() < 0x2000 - 0x100 {
+            let value = random(256) as u8;
+            match random(10) {
+                0 => code.extend([0x3E, value, 0xDB, [0xFE, 0xFF][random(2) as usize]]),
+                1 => code.extend([0xD3, [0xFF, 0xFE, 0xFD, 0xFD][random(4) as usize]]),
+                2 => {
+                    // LD A,n : LD I,A or LD R,A
+                    let page = [0x0E, 0x1E, 0x1F, 0x40, value][random(5) as usize];
+                    code.extend([0x3E, page, 0xED, 0x47]);
+                }
+                3 => code.extend([0x3E, value, 0xED, 0x4F]),
+                4 => {
+                    // LD A,n : LD ($4000 + nn),A
+                    let addr = (0x4000 + random(0x380) as u16).to_le_bytes();
+                    code.extend([0x3E, value, 0x32, addr[0], addr[1]]);
+                }
+                5..=7 => {
+                    // LD HL,back : LD ($43F2),HL : EI : JP $C000 + nn
+                    let back = (code.len() as u16 + 10).to_le_bytes();
+                    let line = (0xC000 + random(0x340) as u16).to_le_bytes();
+                    code.extend([0x21, back[0], back[1], 0x22, 0xF2, 0x43]);
+                    code.extend([0xFB, 0xC3, line[0], line[1]]);
+                }
+                8 => code.extend([0xC5, 0xD1, 0x19, 0xCB, value & 0x3F]),
+                _ => code.extend([0x06, value >> 3, 0x10, 0xFE]), // LD B,n : DJNZ $
+            }
+        }
+        code.extend([0xC3, 0x00, 0x01]);
+        code.resize(0x2000, 0);
+        code
+    }
+
+    #[test]
+    fn running_to_the_bus_matches_ticking() {
+        let (mut ink, mut interrupts, mut others) = (0, 0, 0);
+        for seed in 1..=24_u64 {
+            let mut state = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+            let mut random = move |limit: u64| {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                (state >> 20) % limit
+            };
+            let mut rom = random_program(&mut random);
+            for byte in &mut rom[0x2000 - 0x80..] {
+                *byte = random(256) as u8;
+            }
+            let make = || {
+                let mut sys = Zx81State::new(rom.clone(), 1024).expect("init");
+                sys.start_tape_recording();
+                sys.set_hires_board(
+                    [
+                        HiResBoard::None,
+                        HiResBoard::None,
+                        HiResBoard::G007,
+                        HiResBoard::Quicksilva,
+                    ][(seed % 4) as usize],
+                );
+                sys
+            };
+            let (mut run, mut ticked) = (make(), make());
+            // A display file: runs of characters, each ended by a `HALT`.
+            for addr in 0x4000..0x4380 {
+                let byte = if random(24) == 0 {
+                    0x76
+                } else {
+                    random(256) as u8 & 0xBF
+                };
+                run.poke(addr, byte);
+                ticked.poke(addr, byte);
+            }
+            for frame in 0..30 {
+                let at = format!("seed {seed}, frame {frame}");
+                let tstates = run.run_frame();
+                ticked.video.clear();
+                for _ in 0..tstates {
+                    assert!(!ticked.video.take_frame_complete(), "{at}: early frame");
+                    ticked.tick_tstate();
+                }
+                assert!(ticked.video.take_frame_complete(), "{at}: late frame");
+                ticked.frame_count += 1;
+                assert!(
+                    postcard::to_allocvec(&run) == postcard::to_allocvec(&ticked),
+                    "{at}: saved state"
+                );
+                assert_eq!(run.cadence_hc, ticked.cadence_hc, "{at}: cadence");
+                assert!(run.tape_out == ticked.tape_out, "{at}: tape");
+                assert_eq!(
+                    run.take_audio_buffer(),
+                    ticked.take_audio_buffer(),
+                    "{at}: sound"
+                );
+                ink += run
+                    .framebuffer()
+                    .iter()
+                    .filter(|&&dot| dot & 0xFF == 0)
+                    .count();
+                interrupts += u32::from(run.peek(0x43F0));
+                others += u32::from(run.peek(0x43F1));
+                for addr in 0x43F0..0x43F2 {
+                    run.poke(addr, 0);
+                    ticked.poke(addr, 0);
+                }
+            }
+        }
+        assert!(
+            ink > 100_000 && interrupts > 5_000 && others > 1_000,
+            "too little: {ink} dots, {interrupts} interrupts, {others} NMIs"
+        );
     }
 
     #[test]
