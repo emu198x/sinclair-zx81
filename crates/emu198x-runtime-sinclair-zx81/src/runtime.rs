@@ -39,10 +39,7 @@ const TAPE_NAME: u8 = 0x26;
 /// first key, four is the first gap that holds, and these values give double
 /// that.
 ///
-/// The ZX80 does **not** need this and keeps the shared defaults. It was
-/// measured rather than assumed: at the standard timing it takes a
-/// thirteen-character string including a repeated key without dropping any of
-/// it. Same family, same matrix, different answer.
+/// That covers a short line. [`catch_up_frames`] adds what a longer one needs.
 const ZX81_KEY_TIMING: emu198x_shell::KeyTiming = emu198x_shell::KeyTiming {
     default_hold_frames: 5,
     max_hold_frames: 600,
@@ -86,7 +83,23 @@ static KEYBOARD: emu198x_shell::StandardKeyboard = emu198x_shell::StandardKeyboa
     crate::input::knows_key_name,
     "shift",
     SHIFTED_LEGENDS,
-);
+)
+.with_catch_up(catch_up_frames);
+
+/// How long after `ch` the ROM next looks for a key, beyond the gap in
+/// [`ZX81_KEY_TIMING`]. After every key the ROM works through the whole line
+/// again, and in SLOW mode it has only the blank part of each frame to do it
+/// in. So each key needs longer as the line grows: nothing more at 40
+/// characters, two frames at 70, eight at 110 and thirty at 200.
+///
+/// Storing a line takes up to 80 frames with 9 KB of program.
+fn catch_up_frames(ch: char, line_length: u32) -> u32 {
+    if matches!(ch, '\n' | '\r') {
+        120
+    } else {
+        line_length.saturating_mul(line_length) / 1_000
+    }
+}
 
 pub struct Zx81Runtime {
     profile: MachineProfile,
@@ -706,5 +719,21 @@ mod hires_tests {
         let mut restored = fresh();
         restored.restore(&bytes).expect("restore");
         assert_eq!(restored.hires_board(), HiResBoard::Quicksilva);
+    }
+}
+
+#[cfg(test)]
+mod typing_tests {
+    use super::KEYBOARD;
+    use emu198x_shell::KeyboardTarget;
+
+    /// The times come from the real ROM; `tests/typed_program.rs` checks them.
+    #[test]
+    fn typed_text_waits_for_the_rom() {
+        assert_eq!(KEYBOARD.catch_up_frames('A', 20), 0);
+        assert!(KEYBOARD.catch_up_frames('A', 70) >= 2);
+        assert!(KEYBOARD.catch_up_frames('A', 110) >= 8);
+        assert!(KEYBOARD.catch_up_frames('A', 200) >= 30);
+        assert!(KEYBOARD.catch_up_frames('\n', 110) >= 80);
     }
 }
