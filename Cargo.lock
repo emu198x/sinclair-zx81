@@ -224,7 +224,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-runtime-sinclair-zx81"
-version = "0.54.2"
+version = "0.54.3"
 dependencies = [
  "emu198x-common-sinclair-zx81",
  "emu198x-machine-sinclair-zx81",
